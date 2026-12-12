@@ -1,0 +1,281 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+body {
+    background-color: #e093c582;
+    color: #333;
+}
+
+/* Header */
+header {
+    background-color: #5bdbecee;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #035775;
+    margin: 0;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo-image {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #035775;
+}
+
+nav ul {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 20px;
+}
+
+nav ul li a, .nav-btn {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+nav ul li a:hover, .nav-btn:hover {
+    color: #2a7f9e;
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-btn-primary {
+    background-color: #035775;
+    color: #fff !important;
+}
+
+.nav-btn-primary:hover {
+    background-color: #2a7f9e !important;
+}
+
+/* Hero */
+.hero {
+    background:
+        linear-gradient(rgba(42, 127, 158, 0.78), rgba(42, 127, 158, 0.78)),
+        url('https://unsplash.com');
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 70px 20px;
+}
+
+.hero h2 {
+    font-size: 2.3rem;
+    color: #fff;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+}
+
+.hero-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-turno {
+    background-color: #035775;
+    color: #fff;
+}
+
+.btn-whatsapp {
+    background-color: #25d366;
+    color: #fff;
+}
+
+.btn-instagram {
+    background-color: #E1306C;
+    color: #fff;
+}
+
+/* Secciones y Servicios */
+section {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+section h2 {
+    margin-bottom: 20px;
+    color: #2a7f9e;
+    font-size: 2rem;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.service-item {
+    background-color: #fff;
+    border-radius: 10px;
+    border: 4px #2a7f9e double;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 280px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.service-item:hover {
+    transform: scale(1.03);
+    cursor: pointer;
+}
+
+.service-item.destacado {
+    border: 4px solid #a5047a;
+}
+
+.servicio-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+    padding: 20px;
+    background-size: cover;
+    background-position: center;
+}
+
+.servicio-card h3 {
+    margin-bottom: 10px;
+    color: #a5047afc;
+    font-size: 1.3rem;
+}
+
+.servicio-card p {
+    color: #000;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Fondos de tarjetas (apuntando a public/assets/image/) */
+.corte { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/corte.jpg'); }
+.uñas { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/uña-encarnada.jpg'); }
+.callos { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/cayos.jpg'); }
+.diabetico { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/pie-diabetico.png'); }
+.domicilio { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/domicilio.png'); }
+.helomas { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/heloma.jpg'); }
+.atleta { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/pie-atleta.jpg'); }
+.onicoplastia { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/onicoplastia.jpg'); }
+.brackets { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/bracked.jpg'); }
+.reflexologia { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/reflexologia.jpg'); }
+.hidromasaje { background-image: linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.65)), url('/assets/image/hidro.jpg'); }
+
+/* Contenedores blancos para Turnero, Mapa y Formularios */
+.panel-card {
+    background-color: #fff;
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.hora-btn {
+    padding: 12px;
+    border: 2px solid #2a7f9e;
+    background-color: #f0f9fc;
+    color: #035775;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.hora-btn.seleccionada {
+    background-color: #035775;
+    color: #fff;
+}
+
+/* Footer */
+footer {
+    background-color: #2a7f9e;
+    color: #fff;
+    text-align: center;
+    padding: 25px 15px;
+    margin-top: 40px;
+}
+
+/* Botón flotante WhatsApp */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 20px;
+    right: 20px;
+    background-color: #25d366;
+    color: #fff;
+    border-radius: 50%;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    header { flex-direction: column; gap: 15px; }
+    header h1 { font-size: 2rem; }
+    .logo-container { flex-direction: column; }
+}
