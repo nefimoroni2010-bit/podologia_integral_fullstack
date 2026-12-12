@@ -3,19 +3,20 @@ require('dotenv').config();
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
+    port: process.env.DB_PORT || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    ssl: { rejectUnauthorized: false },
     allowPublicKeyRetrieval: true,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
 });
 
-// Probar conexión al iniciar
 pool.getConnection()
     .then(connection => {
-        console.log('✅ Conectado exitosamente a MySQL (podologia_integral_db)');
+        console.log('✅ Conectado exitosamente a MySQL');
         connection.release();
     })
     .catch(err => {
