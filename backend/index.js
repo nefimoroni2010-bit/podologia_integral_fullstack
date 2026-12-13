@@ -357,41 +357,6 @@ app.get('/api/admin/turnos-manana', async (req, res) => {
     }
 });
 
-// Ruta temporal para probar el envío de recordatorios ahora mismo
-app.get('/api/probar-recordatorios', async (req, res) => {
-    try {
-        const [turnosManana] = await db.query(`
-            SELECT DATE_FORMAT(t.fecha, '%d/%m/%Y') AS fecha_formateada,
-                   TIME_FORMAT(t.hora, '%H:%i') AS hora, t.observaciones,
-                   u.nombre_completo, u.telefono_whatsapp, s.titulo AS servicio
-            FROM turnos t
-            LEFT JOIN usuarios u ON t.usuario_id = u.id
-            LEFT JOIN servicios s ON t.servicio_id = s.id
-            WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente', 'confirmado')
-            ORDER BY t.hora ASC
-        `);
-
-        if (turnosManana.length === 0) {
-            return res.json({ mensaje: 'No hay turnos cargados para mañana. Crea uno de prueba primero.' });
-        }
-
-        const listaHtml = turnosManana.map(t =>
-            `<li><strong>${t.hora} hs</strong> — ${t.nombre_completo || t.observaciones} (${t.servicio || 'Consulta'}) | Tel: ${t.telefono_whatsapp || 'Sin tel'}</li>`
-        ).join('');
-
-        await transporter.sendMail({
-            from: `"Podología Integral" <${process.env.EMAIL_USER}>`,
-            to: process.env.EMAIL_ADMIN,
-            subject: `📅 PRUEBA: Tus turnos para mañana (${turnosManana.length} citas)`,
-            html: `<h3>Hola Patricia, estos son tus turnos agendados para mañana (${turnosManana[0].fecha_formateada}):</h3><ul>${listaHtml}</ul>`
-        });
-
-        res.json({ mensaje: '✅ Correo de prueba enviado con éxito a ' + process.env.EMAIL_ADMIN });
-    } catch (error) {
-        res.status(500).json({ error: 'Error enviando correo: ' + error.message });
-    }
-});
-
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {

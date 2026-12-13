@@ -1,12 +1,29 @@
 const mysql = require('mysql2/promise');
+const dns = require('dns');
 require('dotenv').config();
 
+const host = (process.env.DB_HOST || '').trim();
+const port = Number((process.env.DB_PORT || '3306').trim());
+const user = (process.env.DB_USER || '').trim();
+const password = (process.env.DB_PASSWORD || '').trim();
+const database = (process.env.DB_NAME || '').trim();
+
+console.log('Intentando conectar a MySQL:', { host, port, user, database, largoHost: host.length });
+
+dns.lookup(host, (err, address) => {
+    if (err) {
+        console.error('DNS lookup falló:', err.code, JSON.stringify(host));
+    } else {
+        console.log('DNS resolvió correctamente a IP:', address);
+    }
+});
+
 const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT || 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    host,
+    port,
+    user,
+    password,
+    database,
     ssl: { rejectUnauthorized: false },
     allowPublicKeyRetrieval: true,
     waitForConnections: true,
