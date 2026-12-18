@@ -58,6 +58,25 @@ export default function PanelAdmin({ apiUrl }) {
     }
   };
 
+  const [horasLibresManual, setHorasLibresManual] = useState([]);
+
+useEffect(() => {
+  if (!turnoManual.fecha) {
+    setHorasLibresManual([]);
+    return;
+  }
+  fetch(`${apiUrl}/turnos/disponibles?fecha=${turnoManual.fecha}`)
+    .then(r => r.json())
+    .then(data => {
+      const libres = data.disponibles || [];
+      setHorasLibresManual(libres);
+      if (libres.length > 0 && !libres.includes(turnoManual.hora)) {
+        setTurnoManual(prev => ({ ...prev, hora: libres[0] }));
+      }
+    });
+}, [turnoManual.fecha, apiUrl]);
+
+
   const cambiarEstadoTurno = async (id, estado) => {
     await fetch(`${apiUrl}/admin/turnos/${id}`, {
       method: 'PUT',
@@ -123,9 +142,28 @@ export default function PanelAdmin({ apiUrl }) {
         <h3 style={{ color: '#035775', marginBottom: '10px' }}><PlusCircle size={18} style={{ verticalAlign: 'middle' }} /> Cargar Turno Manual (Tratamientos Mensuales)</h3>
         <form onSubmit={agendarManual} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <input type="date" required value={turnoManual.fecha} onChange={e => setTurnoManual({ ...turnoManual, fecha: e.target.value })} style={{ padding: '8px' }} />
-          <select value={turnoManual.hora} onChange={e => setTurnoManual({ ...turnoManual, hora: e.target.value })} style={{ padding: '8px' }}>
-            {['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'].map(h => <option key={h} value={h}>{h}</option>)}
-          </select>
+          <select
+              value={turnoManual.hora}
+              onChange={e => setTurnoManual({ ...turnoManual, hora: e.target.value })}
+              style={{ padding: '8px' }}
+              disabled={!turnoManual.fecha || horasLibresManual.length === 0}
+              >
+             {!turnoManual.fecha ? (
+            <option value="">Elige fecha primero</option>
+             ) : horasLibresManual.length === 0 ? (
+             <option value="">Sin horarios libres este día</option>
+              ) : (
+              ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'].map(h => {
+              const ocupado = !horasLibresManual.includes(h);
+              return (
+            <option key={h} value={h} disabled={ocupado}>
+               {h} hs {ocupado ? '(OCUPADO)' : '(Libre)'}
+            </option>
+            );
+            })
+            )}
+         </select>
+
           <input type="text" required placeholder="Nombre del paciente y tratamiento" value={turnoManual.observaciones} onChange={e => setTurnoManual({ ...turnoManual, observaciones: e.target.value })} style={{ padding: '8px', flex: 1, minWidth: '200px' }} />
           <button type="submit" className="btn btn-turno" style={{ padding: '8px 16px' }}>Agendar</button>
         </form>
