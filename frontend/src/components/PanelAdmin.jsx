@@ -65,7 +65,7 @@ useEffect(() => {
     setHorasLibresManual([]);
     return;
   }
-  fetch(`${apiUrl}/turnos/disponibles?fecha=${turnoManual.fecha}`)
+  fetch(`${apiUrl}/turnos/disponibles?fecha=${turnoManual.fecha}&admin=1`)
     .then(r => r.json())
     .then(data => {
       const libres = data.disponibles || [];
