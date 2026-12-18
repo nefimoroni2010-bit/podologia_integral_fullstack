@@ -78,18 +78,20 @@ const saldoRestante = precioConsulta - montoSena;
       body: JSON.stringify({ usuario_id: usuario.id, servicio_id: servicioSeleccionado || null, fecha, hora: horaSeleccionada, observaciones })
     });
     const data = await res.json();
-    if (res.ok) {
-       setReservaCreada({
-       servicio: servicioActual?.titulo || 'Consulta Podológica',
-       fecha,
-       hora,
-       precioConsulta,
-       montoSena,
-       saldoRestante
-     });
-      setFecha('');
-      setHora('');
-}
+          if (res.ok) {
+        setMensajeTurno('✅ ¡Turno pre-reservado! Abona la seña del 30% abajo para confirmarlo.');
+        setReservaCreada({
+          servicio: servicioActual?.titulo || 'Consulta Podológica',
+          fecha,
+          hora: horaSeleccionada,
+          precioConsulta,
+          montoSena,
+          saldoRestante
+        });
+        setFecha('');
+        setHoraSeleccionada('');
+      }
+
 
   };
 
