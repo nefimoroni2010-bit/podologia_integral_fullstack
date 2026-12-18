@@ -122,11 +122,12 @@ app.post('/api/turnos', async (req, res) => {
 
         const tokenConfirmacion = crypto.randomBytes(16).toString('hex');
 
-        const [result] = await db.query(
-            `INSERT INTO turnos (usuario_id, servicio_id, fecha, hora, es_tratamiento_mensual, observaciones, token_confirmacion) 
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [usuario_id || null, servicio_id || null, fecha, hora, es_tratamiento_mensual || false, observaciones || '', tokenConfirmacion]
-        );
+       const estadoInicial = usuario_id ? 'pendiente_sena' : 'confirmado';
+       const [result] = await db.query(
+        'INSERT INTO turnos (usuario_id, servicio_id, fecha, hora, estado, es_tratamiento_mensual, observaciones, token_confirmacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [usuario_id || null, servicio_id || null, fecha, hora, estadoInicial, es_tratamiento_mensual || false, observaciones || '', tokenConfirmacion]
+   );
+
 
         res.status(201).json({ mensaje: 'Turno agendado correctamente', turno_id: result.insertId });
     } catch (error) {
@@ -355,7 +356,7 @@ app.get('/api/admin/turnos-manana', async (req, res) => {
             FROM turnos t
             LEFT JOIN usuarios u ON t.usuario_id = u.id
             LEFT JOIN servicios s ON t.servicio_id = s.id
-            WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente', 'confirmado')
+            WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente_sena', 'pendiente', 'confirmado')
             ORDER BY t.hora ASC
         `);
         res.json(rows);
@@ -372,7 +373,7 @@ async function ejecutarRecordatoriosManana() {
         FROM turnos t
         LEFT JOIN usuarios u ON t.usuario_id = u.id
         LEFT JOIN servicios s ON t.servicio_id = s.id
-        WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente', 'confirmado')
+        WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente_sena', 'pendiente', 'confirmado')
         ORDER BY t.hora ASC
     `);
 
@@ -427,6 +428,17 @@ app.get('/api/cron/recordatorios', async (req, res) => {
         res.json(resultado);
     } catch (error) {
         res.status(500).json({ error: error.message });
+    }
+});
+
+// Actualizar precio de un tratamiento desde el Panel Patricia
+app.put('/api/admin/servicios/:id', async (req, res) => {
+    const { precio } = req.body;
+    try {
+        await db.query('UPDATE servicios SET precio = ? WHERE id = ?', [precio, req.params.id]);
+        res.json({ mensaje: 'Precio actualizado correctamente' });
+    } catch (error) {
+        res.status(500).json({ error: 'Error al actualizar el precio' });
     }
 });
 

@@ -5,7 +5,8 @@ import PanelAdmin from './components/PanelAdmin';
 import './index.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
-
+const ALIAS_PATRICIA = 'saludable.belleza.mp';
+const TITULAR_CUENTA = 'Patricia Bustos';
 
 function App() {
   const [vista, setVista] = useState('inicio');
@@ -20,6 +21,14 @@ function App() {
   const [horaSeleccionada, setHoraSeleccionada] = useState('');
   const [observaciones, setObservaciones] = useState('');
   const [mensajeTurno, setMensajeTurno] = useState('');
+
+const [reservaCreada, setReservaCreada] = useState(null);
+
+const servicioActual = servicios.find(s => String(s.id) === String(servicioSeleccionado));
+const precioConsulta = Number(servicioActual?.precio || 0);
+const montoSena = Math.round(precioConsulta * 0.30);
+const saldoRestante = precioConsulta - montoSena;
+
 
   // Estados Domicilio
   const [domicilioForm, setDomicilioForm] = useState({
@@ -70,11 +79,18 @@ function App() {
     });
     const data = await res.json();
     if (res.ok) {
-      setMensajeTurno('✅ ¡Turno reservado con éxito! Recibirás un recordatorio 24 hs antes.');
-      setFecha(''); setHoraSeleccionada(''); setObservaciones('');
-    } else {
-      alert(data.error);
-    }
+       setReservaCreada({
+       servicio: servicioActual?.titulo || 'Consulta Podológica',
+       fecha,
+       hora,
+       precioConsulta,
+       montoSena,
+       saldoRestante
+     });
+      setFecha('');
+      setHora('');
+}
+
   };
 
   const enviarSolicitudDomicilio = async (e) => {
@@ -210,8 +226,8 @@ function App() {
         </>
       )}
 
-        {vista === 'turnero' && (
-        <section className="panel-card">
+     {vista === 'turnero' && (
+      <section className="panel-card">
           <h2><Calendar style={{ verticalAlign: 'middle' }} /> Reservar Turno en Consultorio</h2>
           {mensajeTurno && <p style={{ background: '#dcfce7', color: '#166534', padding: '12px', borderRadius: '8px', marginBottom: '15px' }}>{mensajeTurno}</p>}
           <form onSubmit={reservarTurno} style={{ display: 'flex', flexDirection: 'column', gap: '15px', textAlign: 'left' }}>
@@ -223,6 +239,16 @@ function App() {
               ))}
             </select>
 
+            {servicioActual && precioConsulta > 0 && (
+              <div style={{ background: '#f0f9fc', border: '1px solid #035775', padding: '12px', borderRadius: '8px', textAlign: 'left', fontSize: '0.95rem' }}>
+                <p><strong>Valor de la sesión:</strong> ${precioConsulta.toLocaleString('es-AR')}</p>
+                <p style={{ color: '#a5047a' }}><strong>Seña requerida (30% para confirmar el turno):</strong> ${montoSena.toLocaleString('es-AR')}</p>
+                <p style={{ fontSize: '0.85rem', color: '#555', marginTop: '4px' }}>
+                  Saldo a abonar en consultorio: ${saldoRestante.toLocaleString('es-AR')}. Si avisás con 24 hs de anticipación, podés reprogramar sin perder la seña.
+                </p>
+              </div>
+            )}
+
             <label><strong>2. Elige el Día (Lunes a Viernes):</strong></label>
             <input
               type="date"
@@ -231,18 +257,17 @@ function App() {
               value={fecha}
               onChange={e => {
                 if (!e.target.value) return;
-            const diaSemana = new Date(e.target.value + 'T00:00:00').getDay();
+                const diaSemana = new Date(e.target.value + 'T00:00:00').getDay();
                 if (diaSemana === 0 || diaSemana === 6) {
-                alert('⚠️ El consultorio atiende únicamente de Lunes a Viernes (de 9:00 a 18:00 hs). Por favor, elige un día hábil.');
-              setFecha('');
-              setHorariosDisponibles([]);
-                return;
-            }
-              setFecha(e.target.value);
+                  alert('⚠️ El consultorio atiende únicamente de Lunes a Viernes (de 9:00 a 18:00 hs). Por favor, elige un día hábil.');
+                  setFecha('');
+                  setHorariosDisponibles([]);
+                  return;
+                }
+                setFecha(e.target.value);
               }}
               style={{ padding: '10px', borderRadius: '6px' }}
             />
-
 
             {fecha && (
               <div>
@@ -279,8 +304,31 @@ function App() {
               Confirmar Reserva
             </button>
           </form>
-        </section>
+
+          {reservaCreada && (
+            <div style={{ background: '#fefce8', border: '2px solid #eab308', padding: '18px', borderRadius: '10px', marginTop: '20px', textAlign: 'left' }}>
+              <h3 style={{ color: '#854d0e', marginBottom: '8px' }}>⏳ ¡Turno pre-reservado! Falta abonar la seña</h3>
+              <p>Para confirmar tu turno de <strong>{reservaCreada.servicio}</strong> el <strong>{reservaCreada.fecha} a las {reservaCreada.hora} hs</strong>, transferí el 30% de seña:</p>
+              <div style={{ background: '#fff', padding: '12px', borderRadius: '8px', margin: '12px 0', border: '1px solid #ddd' }}>
+                <p><strong>Monto a transferir (30%):</strong> ${reservaCreada.montoSena.toLocaleString('es-AR')}</p>
+                <p><strong>Alias:</strong> <code>{ALIAS_PATRICIA}</code> <button type="button" onClick={() => { navigator.clipboard.writeText(ALIAS_PATRICIA); alert('Alias copiado'); }} style={{ marginLeft: '8px', padding: '2px 8px', cursor: 'pointer' }}>Copiar</button></p>
+                <p><strong>Titular:</strong> {TITULAR_CUENTA}</p>
+              </div>
+              <a
+               href={`https://wa.me${encodeURIComponent(`Hola Patricia! Reservé turno para *${reservaCreada.servicio}* el *${reservaCreada.fecha} a las ${reservaCreada.hora} hs*. Te envío el comprobante de la seña de *$${reservaCreada.montoSena.toLocaleString('es-AR')}* (30%).`)}`}
+
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-whatsapp"
+                style={{ width: '100%', justifyContent: 'center' }}
+              >
+                📲 Enviar comprobante de seña por WhatsApp
+              </a>
+            </div>
+          )}
+      </section>
       )}
+
 
       {vista === 'domicilio' && (
         <section className="panel-card">
@@ -310,7 +358,7 @@ function App() {
         <p style={{ marginTop: '5px', fontSize: '0.9rem' }}>Calle 146 N° 1402 esq. 61, Los Hornos, La Plata</p>
       </footer>
 
-      <a href="https://wa.me" className="whatsapp-float" target="_blank" rel="noreferrer" title="Consultar por WhatsApp">
+      <a href="https://wa.me/5492215523023" className="whatsapp-float" target="_blank" rel="noreferrer" title="Consultar por WhatsApp">
         <MessageCircle size={32} />
       </a>
     </div>
