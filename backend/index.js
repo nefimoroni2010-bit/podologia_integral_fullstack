@@ -357,6 +357,72 @@ app.get('/api/admin/turnos-manana', async (req, res) => {
     }
 });
 
+async function ejecutarRecordatoriosManana() {
+    const [turnosManana] = await db.query(`
+        SELECT t.id, DATE_FORMAT(t.fecha, '%d/%m/%Y') AS fecha_formateada,
+               TIME_FORMAT(t.hora, '%H:%i') AS hora, t.token_confirmacion, t.observaciones,
+               u.nombre_completo, u.email, u.telefono_whatsapp, s.titulo AS servicio
+        FROM turnos t
+        LEFT JOIN usuarios u ON t.usuario_id = u.id
+        LEFT JOIN servicios s ON t.servicio_id = s.id
+        WHERE t.fecha = CURDATE() + INTERVAL 1 DAY AND t.estado IN ('pendiente', 'confirmado')
+        ORDER BY t.hora ASC
+    `);
+
+    if (turnosManana.length === 0) return { enviados: 0, mensaje: 'Sin turnos para mañana' };
+
+    const baseUrl = process.env.BACKEND_URL || 'https://onrender.com';
+    let resumenHtml = `<h2>📅 Agenda de mañana (${turnosManana[0].fecha_formateada})</h2><ul>`;
+
+    for (const turno of turnosManana) {
+        const nombre = turno.nombre_completo || turno.observaciones || 'Paciente';
+        resumenHtml += `<li><strong>${turno.hora} hs</strong> — ${nombre} (${turno.servicio || 'Consulta'}) | Tel: ${turno.telefono_whatsapp || 'N/A'}</li>`;
+
+        if (turno.email) {
+            const linkConfirmacion = `${baseUrl}/api/turnos/confirmar/${turno.token_confirmacion}`;
+            await transporter.sendMail({
+                from: `"Podología Integral" <${process.env.EMAIL_USER}>`,
+                to: turno.email,
+                subject: `Recordatorio de tu turno mañana a las ${turno.hora} hs - Podología Integral`,
+                html: `
+                    <h3>Hola ${turno.nombre_completo},</h3>
+                    <p>Te recordamos tu turno en <strong>Podología Integral</strong> (Patricia Bustos) para mañana <strong>${turno.fecha_formateada} a las ${turno.hora} hs</strong> en Calle 146 N° 1402 esq. 61, Los Hornos.</p>
+                    <p><a href="${linkConfirmacion}" style="background:#035775;color:#fff;padding:12px 20px;text-decoration:none;border-radius:6px;display:inline-block;">✅ Confirmar mi asistencia</a></p>
+                `
+            });
+        }
+    }
+
+    resumenHtml += '</ul>';
+
+    if (process.env.EMAIL_ADMIN) {
+        await transporter.sendMail({
+            from: `"Sistema Podología Integral" <${process.env.EMAIL_USER}>`,
+            to: process.env.EMAIL_ADMIN,
+            subject: `📋 Tus turnos para mañana (${turnosManana.length} citas)`,
+            html: resumenHtml
+        });
+    }
+
+    return { enviados: turnosManana.length };
+}
+
+cron.schedule('0 12 * * *', () => {
+    ejecutarRecordatoriosManana().catch(console.error);
+});
+
+app.get('/api/cron/recordatorios', async (req, res) => {
+    if (req.query.key !== process.env.CRON_SECRET) {
+        return res.status(401).json({ error: 'No autorizado' });
+    }
+    try {
+        const resultado = await ejecutarRecordatoriosManana();
+        res.json(resultado);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
