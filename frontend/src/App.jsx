@@ -243,12 +243,18 @@ const saldoRestante = precioConsulta - montoSena;
           {mensajeTurno && <p style={{ background: '#dcfce7', color: '#166534', padding: '12px', borderRadius: '8px', marginBottom: '15px' }}>{mensajeTurno}</p>}
           <form onSubmit={reservarTurno} style={{ display: 'flex', flexDirection: 'column', gap: '15px', textAlign: 'left' }}>
             <label><strong>1. Selecciona el Tratamiento:</strong></label>
-            <select value={servicioSeleccionado} onChange={e => setServicioSeleccionado(e.target.value)} style={{ padding: '10px', borderRadius: '6px' }}>
-              <option value="">Consulta General / Evaluar en consultorio</option>
-              {servicios.filter(s => s.clase_css !== 'domicilio').map(s => (
-                <option key={s.id} value={s.id}>{s.titulo}</option>
-              ))}
+            <select
+                required
+                value={servicioSeleccionado}
+                onChange={e => setServicioSeleccionado(e.target.value)}
+                style={{ padding: '10px', borderRadius: '6px' }}
+                >
+               <option value="" disabled>-- Elige un tratamiento o Consulta General --</option>
+                   {servicios.filter(s => s.clase_css !== 'domicilio').map(s => (
+               <option key={s.id} value={s.id}>{s.titulo}</option>
+      ))}
             </select>
+
 
             {servicioActual && precioConsulta > 0 && (
               <div style={{ background: '#f0f9fc', border: '1px solid #035775', padding: '12px', borderRadius: '8px', textAlign: 'left', fontSize: '0.95rem' }}>
