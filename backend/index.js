@@ -86,19 +86,26 @@ app.get('/api/turnos/disponibles', async (req, res) => {
     const { fecha } = req.query;
     if (!fecha) return res.status(400).json({ error: 'Debes enviar una fecha' });
 
+    const diaSemana = new Date(fecha + 'T00:00:00').getDay();
+    if (diaSemana === 0 || diaSemana === 6) {
+        return res.json({ fecha, disponibles: [], mensaje: 'Cerrado los fines de semana' });
+    }
+
+    const todosLosHorarios = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+
     try {
         const [ocupados] = await db.query(
             "SELECT TIME_FORMAT(hora, '%H:%i') AS hora FROM turnos WHERE fecha = ? AND estado != 'cancelado'",
             [fecha]
         );
-        const horasOcupadas = ocupados.map(t => t.hora);
-        const disponibles = HORARIOS_CONSULTORIO.filter(h => !horasOcupadas.includes(h));
-
-        res.json({ fecha, disponibles });
+        const horasOcupadas = ocupados.map(r => r.hora);
+        const disponibles = todosLosHorarios.filter(h => !horasOcupadas.includes(h));
+        res.json({ fecha, disponibles, ocupados: horasOcupadas });
     } catch (error) {
         res.status(500).json({ error: 'Error al consultar disponibilidad' });
     }
 });
+
 
 // Sacar un turno nuevo (o carga manual por admin)
 app.post('/api/turnos', async (req, res) => {
