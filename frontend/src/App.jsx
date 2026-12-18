@@ -231,6 +231,15 @@ const saldoRestante = precioConsulta - montoSena;
      {vista === 'turnero' && (
       <section className="panel-card">
           <h2><Calendar style={{ verticalAlign: 'middle' }} /> Reservar Turno en Consultorio</h2>
+          {!usuario && (
+            <div style={{ background: '#fef3c7', color: '#92400e', padding: '12px', borderRadius: '8px', marginBottom: '15px' }}>
+                ⚠️ Para reservar un turno necesitás{' '}
+                <button type="button" onClick={() => setVista('login')} style={{ background: 'none', border: 'none', color: '#035775', fontWeight: 'bold', textDecoration: 'underline', cursor: 'pointer' }}>
+                       ingresar o registrarte aquí
+                </button>.
+           </div>
+    )}
+
           {mensajeTurno && <p style={{ background: '#dcfce7', color: '#166534', padding: '12px', borderRadius: '8px', marginBottom: '15px' }}>{mensajeTurno}</p>}
           <form onSubmit={reservarTurno} style={{ display: 'flex', flexDirection: 'column', gap: '15px', textAlign: 'left' }}>
             <label><strong>1. Selecciona el Tratamiento:</strong></label>
